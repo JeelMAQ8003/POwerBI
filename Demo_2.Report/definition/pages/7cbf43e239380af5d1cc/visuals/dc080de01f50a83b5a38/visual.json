@@ -1,0 +1,84 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "name": "dc080de01f50a83b5a38",
+  "position": {
+    "x": 611.42857142857144,
+    "y": 0,
+    "z": 2000,
+    "height": 550,
+    "width": 668.57142857142867,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "kpi",
+    "query": {
+      "queryState": {
+        "Goal": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "job_postings_flat"
+                        }
+                      },
+                      "Property": "salary_year_avg"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Sum(job_postings_flat.salary_year_avg)1",
+              "nativeQueryRef": "Average of salary_year_avg"
+            }
+          ]
+        },
+        "Indicator": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "job_postings_flat"
+                        }
+                      },
+                      "Property": "salary_year_avg"
+                    }
+                  },
+                  "Function": 6
+                }
+              },
+              "queryRef": "Sum(job_postings_flat.salary_year_avg)",
+              "nativeQueryRef": "Median of salary_year_avg"
+            }
+          ]
+        },
+        "TrendLine": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "job_postings_flat"
+                    }
+                  },
+                  "Property": "job_posted_date"
+                }
+              },
+              "queryRef": "job_postings_flat.job_posted_date.Variation.Date Hierarchy.Month",
+              "nativeQueryRef": "job_posted_date Month"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

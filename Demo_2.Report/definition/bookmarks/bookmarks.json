@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "d98467628d1238ce2fd6"
+    },
+    {
+      "name": "23babfc18291284dc65c"
+    },
+    {
+      "name": "416995ead52d140dc9b0"
+    },
+    {
+      "name": "a1cb527ecb6e260d6875"
+    }
+  ]
+}

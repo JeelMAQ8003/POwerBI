@@ -1,0 +1,420 @@
+table job_postings_flat
+	lineageTag: ae7f7b1a-43cb-4b6d-93d5-dc21e08f1a14
+
+	measure 'Median of salary_year_avg star rating' =
+			
+			VAR __MAX_NUMBER_OF_STARS = 5
+			VAR __MIN_RATED_VALUE = 75000
+			VAR __MAX_RATED_VALUE = 150000
+			VAR __BASE_VALUE = MEDIAN('job_postings_flat'[salary_year_avg])
+			VAR __NORMALIZED_BASE_VALUE =
+				MIN(
+					MAX(
+						DIVIDE(
+							__BASE_VALUE - __MIN_RATED_VALUE,
+							__MAX_RATED_VALUE - __MIN_RATED_VALUE
+						),
+						0
+					),
+					1
+				)
+			VAR __STAR_RATING = ROUND(__NORMALIZED_BASE_VALUE * __MAX_NUMBER_OF_STARS, 0)
+			RETURN
+				IF(
+					NOT ISBLANK(__BASE_VALUE),
+					REPT(UNICHAR(9733), __STAR_RATING)
+						& REPT(UNICHAR(9734), __MAX_NUMBER_OF_STARS - __STAR_RATING)
+				)
+		lineageTag: 04dbf2e5-d81a-4e13-8606-9ad7e65e0443
+
+		extendedProperty MeasureTemplate =
+				{
+				  "version": 0,
+				  "daxTemplateName": "StarRating"
+				}
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	measure 'Selected Country' =
+			
+			VAR SelectedCountries =
+			    IF(
+			        ISFILTERED(job_postings_flat[job_country]),
+			        CONCATENATEX(
+			            VALUES(job_postings_flat[job_country]),
+			            job_postings_flat[job_country],
+			            UNICHAR(10),
+			            job_postings_flat[job_country],
+			            ASC
+			        ),
+			        "All"
+			    )
+			
+			RETURN
+			"Country" & UNICHAR(10) &
+			SelectedCountries
+		lineageTag: 3456f9bf-8240-4fd2-8389-a31891cbbcb6
+
+	measure 'Selected Job Title' =
+			
+			VAR SelectedJobs =
+			    IF(
+			        ISFILTERED(job_postings_flat[job_title_short]),
+			        CONCATENATEX(
+			            VALUES(job_postings_flat[job_title_short]),
+			            job_postings_flat[job_title_short],
+			            UNICHAR(10),
+			            job_postings_flat[job_title_short],
+			            ASC
+			        ),
+			        "All"
+			    )
+			
+			RETURN
+			"Job Title" & UNICHAR(10) &
+			SelectedJobs
+		lineageTag: 2bf9a8ea-4aea-4b6f-8a72-d8a17249b98a
+
+	measure 'Selected Schedule Types' =
+			
+			VAR SelectedSchedules =
+			    IF(
+			        ISFILTERED(job_postings_flat[job_schedule_type]),
+			        CONCATENATEX(
+			            VALUES(job_postings_flat[job_schedule_type]),
+			            job_postings_flat[job_schedule_type],
+			            UNICHAR(10),
+			            job_postings_flat[job_schedule_type],
+			            ASC
+			        ),
+			        "All"
+			    )
+			
+			RETURN
+			"Schedule Type" & UNICHAR(10) &
+			SelectedSchedules
+		lineageTag: d2d8c80a-4d89-4ab9-9a4e-8666a655ac0e
+
+	measure 'Current Selections' =
+			
+			[Selected Country] & UNICHAR(10) &
+			[Selected Job Title] & UNICHAR(10) &
+			[Selected Schedule Types]
+		lineageTag: b8afaf9c-e740-42ad-8412-d6390284b93f
+
+	measure SelectionTypeTable =
+			
+			DATATABLE(
+			    "Type", STRING,
+			    {
+			        {"Country"},
+			        {"Job Title"},
+			        {"Schedule Type"}
+			    }
+			)
+		lineageTag: 4275a769-0b33-4e6f-837b-93069e3d23fd
+
+	measure 'Selection Values' =
+			
+			VAR SelType = SELECTEDVALUE('Selection Table'[Type])
+			RETURN
+			SWITCH(
+			    SelType,
+			
+			    "Country",
+			        IF(
+			            ISFILTERED(job_postings_flat[job_country]),
+			            CONCATENATEX(
+			                VALUES(job_postings_flat[job_country]),
+			                job_postings_flat[job_country],
+			                ", "
+			            ),
+			            BLANK()
+			        ),
+			
+			    "Job Title",
+			        IF(
+			            ISFILTERED(job_postings_flat[job_title_short]),
+			            CONCATENATEX(
+			                VALUES(job_postings_flat[job_title_short]),
+			                job_postings_flat[job_title_short],
+			                ", "
+			            ),
+			            BLANK()
+			        ),
+			
+			    "Schedule Type",
+			        IF(
+			            ISFILTERED(job_postings_flat[job_schedule_type]),
+			            CONCATENATEX(
+			                VALUES(job_postings_flat[job_schedule_type]),
+			                job_postings_flat[job_schedule_type],
+			                ", "
+			            ),
+			            BLANK()
+			        ),
+			    "Posted Date",
+			    IF(
+			        ISFILTERED('Date Table'[Date]),
+			        FORMAT(
+			            MINX(
+			                ALLSELECTED('Date Table'[Date]),
+			                'Date Table'[Date]
+			            ),
+			            "dd-MM-yyyy"
+			        )
+			        & " to " &
+			        FORMAT(
+			            MAXX(
+			                ALLSELECTED('Date Table'[Date]),
+			                'Date Table'[Date]
+			            ),
+			            "dd-MM-yyyy"
+			        ),
+			        BLANK()
+			    ),
+			
+			    BLANK()
+			)
+		lineageTag: bca770b3-576f-4675-b969-918ab9e74450
+
+	measure 'Curr Selections' =
+			
+			VAR CountryText =
+			    IF(
+			        ISFILTERED(job_postings_flat[job_country]),
+			        CONCATENATEX(
+			            VALUES(job_postings_flat[job_country]),
+			            job_postings_flat[job_country],
+			            ", "
+			        ),
+			        "All"
+			    )
+			
+			VAR JobTitleText =
+			    IF(
+			        ISFILTERED(job_postings_flat[job_title_short]),
+			        CONCATENATEX(
+			            VALUES(job_postings_flat[job_title_short]),
+			            job_postings_flat[job_title_short],
+			            ", "
+			        ),
+			        "All"
+			    )
+			
+			VAR ScheduleText =
+			    IF(
+			        ISFILTERED(job_postings_flat[job_schedule_type]),
+			        CONCATENATEX(
+			            VALUES(job_postings_flat[job_schedule_type]),
+			            job_postings_flat[job_schedule_type],
+			            ", "
+			        ),
+			        "All"
+			    )
+			
+			VAR DateText =
+			    IF(
+			        ISFILTERED('Date Table'[Date]),
+			        FORMAT(
+			            MINX(
+			                ALLSELECTED('Date Table'[Date]),
+			                'Date Table'[Date]
+			            ),
+			            "dd-MM-yyyy"
+			        )
+			        & " to " &
+			        FORMAT(
+			            MAXX(
+			                ALLSELECTED('Date Table'[Date]),
+			                'Date Table'[Date]
+			            ),
+			            "dd-MM-yyyy"
+			        ),
+			        "All"
+			    )
+			
+			RETURN
+			"Country: " & CountryText &
+			UNICHAR(10) &
+			"Job Title: " & JobTitleText &
+			UNICHAR(10) &
+			"Schedule Type: " & ScheduleText &
+			UNICHAR(10) &
+			"Posted Date: " & DateText
+		lineageTag: 9e9ac4f0-1cca-48a6-8051-a70dbb10e971
+
+	column job_title_short
+		dataType: string
+		lineageTag: 9e72a603-a7ea-43b2-a458-9896f8f9b2f8
+		summarizeBy: none
+		sourceColumn: job_title_short
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_title
+		dataType: string
+		lineageTag: b705a098-ee3f-41e0-b16d-156cd9984563
+		summarizeBy: none
+		sourceColumn: job_title
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_location
+		dataType: string
+		lineageTag: ff55e0f5-c0b2-45c7-a1ba-d740106bf532
+		summarizeBy: none
+		sourceColumn: job_location
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_via
+		dataType: string
+		lineageTag: be607b68-2647-483a-a0c3-5305c58335e1
+		summarizeBy: none
+		sourceColumn: job_via
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_schedule_type
+		dataType: string
+		lineageTag: 8f818616-95df-4f3f-9199-a7285b1e50ac
+		summarizeBy: none
+		sourceColumn: job_schedule_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_work_from_home
+		dataType: string
+		lineageTag: a2025818-b204-46cc-8fcd-fe2c9ab39ee7
+		summarizeBy: none
+		sourceColumn: job_work_from_home
+
+		annotation SummarizationSetBy = Automatic
+
+	column search_location
+		dataType: string
+		lineageTag: f6ea6299-d1e7-40eb-9659-ad020748381d
+		summarizeBy: none
+		sourceColumn: search_location
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_posted_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3b9adfdb-d3b3-4929-9b04-9d4f6c3ab9d5
+		summarizeBy: none
+		sourceColumn: job_posted_date
+
+		variation Variation
+			isDefault
+			relationship: d920a266-b930-4abe-99a2-2b433bf4cc2d
+			defaultHierarchy: LocalDateTable_b0708147-61eb-40f5-a2d3-39eab2c7667c.'Date Hierarchy'
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column job_no_degree_mention
+		dataType: string
+		lineageTag: 86b02a09-b672-449d-8018-dbd6b20db3d4
+		summarizeBy: none
+		sourceColumn: job_no_degree_mention
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_health_insurance
+		dataType: string
+		lineageTag: 059cbe5b-cd1c-4270-a013-0e7fb5916ed9
+		summarizeBy: none
+		sourceColumn: job_health_insurance
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_country
+		dataType: string
+		lineageTag: b7725c7c-d4d1-4c08-a6f3-ff495b024666
+		summarizeBy: none
+		sourceColumn: job_country
+
+		annotation SummarizationSetBy = Automatic
+
+	column salary_rate
+		dataType: string
+		lineageTag: 1936293a-d0f6-49de-9fb3-f6737865ad4b
+		summarizeBy: none
+		sourceColumn: salary_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column salary_year_avg
+		dataType: string
+		lineageTag: b3263752-3ea3-4b7b-863b-6a96a2b5c57a
+		summarizeBy: none
+		sourceColumn: salary_year_avg
+
+		annotation SummarizationSetBy = Automatic
+
+	column salary_hour_avg
+		dataType: string
+		lineageTag: 7e27dba5-ee4a-4144-b4e9-a6ca9b6f7291
+		summarizeBy: none
+		sourceColumn: salary_hour_avg
+
+		annotation SummarizationSetBy = Automatic
+
+	column company_name
+		dataType: string
+		lineageTag: 50f19d1b-07d6-4c8f-95cd-740927ec20ed
+		summarizeBy: none
+		sourceColumn: company_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_skills
+		dataType: string
+		lineageTag: 989b8c90-3108-456e-ac85-a851b95014e6
+		summarizeBy: none
+		sourceColumn: job_skills
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_type_skills
+		dataType: string
+		lineageTag: 85192b36-0e71-401a-8f11-a67c86d8ab38
+		summarizeBy: none
+		sourceColumn: job_type_skills
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Job Date Only' =
+			
+			DATE(
+			    YEAR('job_postings_flat'[job_posted_date]),
+			    MONTH('job_postings_flat'[job_posted_date]),
+			    DAY('job_postings_flat'[job_posted_date])
+			)
+		formatString: General Date
+		lineageTag: e00d7902-c463-402a-8cb8-add07a3afa9c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition job_postings_flat = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\BoghraJeelKishorbhai\Downloads\Power BI Practise\Data\job_postings_flat.csv"),[Delimiter=",", Columns=17, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true])
+				in
+				    #"Promoted Headers"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

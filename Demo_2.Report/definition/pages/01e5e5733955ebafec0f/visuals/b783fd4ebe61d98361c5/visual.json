@@ -1,0 +1,44 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "name": "b783fd4ebe61d98361c5",
+  "position": {
+    "x": 445.71428571428572,
+    "y": 0,
+    "z": 0,
+    "height": 142.85714285714286,
+    "width": 387.14285714285717,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "job_postings_flat"
+                        }
+                      },
+                      "Property": "job_title_short"
+                    }
+                  },
+                  "Function": 3
+                }
+              },
+              "queryRef": "Min(job_postings_flat.job_title_short)",
+              "nativeQueryRef": "Job TItle",
+              "displayName": "Job TItle"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

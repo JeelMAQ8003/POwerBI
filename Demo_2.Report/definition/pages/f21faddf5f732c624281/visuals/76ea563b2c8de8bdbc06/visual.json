@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "name": "76ea563b2c8de8bdbc06",
+  "position": {
+    "x": 510,
+    "y": 345.55555555555554,
+    "z": 3000,
+    "height": 165.55555555555554,
+    "width": 361.11111111111109,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "job_postings_flat"
+                    }
+                  },
+                  "Property": "Curr Selections"
+                }
+              },
+              "queryRef": "job_postings_flat.Curr Selections",
+              "nativeQueryRef": "Curr Selections"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

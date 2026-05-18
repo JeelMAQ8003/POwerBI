@@ -1,0 +1,35 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "40ecbbe1ed199bd32afd",
+  "displayName": "Pie and Others",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "objects": {
+    "outspacePane": [
+      {
+        "properties": {
+          "width": {
+            "expr": {
+              "Literal": {
+                "Value": "198L"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "e7bd887850a865eefd52",
+      "target": "093f606f3e8aeb7d9793",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e7bd887850a865eefd52",
+      "target": "c69f772a51f379f7b2d3",
+      "type": "NoFilter"
+    }
+  ]
+}

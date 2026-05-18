@@ -1,0 +1,27 @@
+table 'Selection Table'
+	lineageTag: 34b5c549-dacb-4aac-9f5c-ddb9deab1464
+
+	column Type
+		lineageTag: b6928454-000d-4c9f-95d5-8e0cb853fd98
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Type]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Selection Table' = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Type", STRING,
+				    {
+				        {"Country"},
+				        {"Job Title"},
+				        {"Schedule Type"},
+				        {"Posted Date"}
+				    }
+				)
+
+	annotation PBI_Id = 7aa5299610c146678b430974314c8d4c
+

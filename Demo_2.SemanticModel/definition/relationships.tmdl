@@ -1,0 +1,9 @@
+relationship d920a266-b930-4abe-99a2-2b433bf4cc2d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: job_postings_flat.job_posted_date
+	toColumn: LocalDateTable_b0708147-61eb-40f5-a2d3-39eab2c7667c.Date
+
+relationship cfa45df2-73a4-dc3b-d290-66b0de936502
+	fromColumn: job_postings_flat.'Job Date Only'
+	toColumn: 'Date Table'.Date
+
